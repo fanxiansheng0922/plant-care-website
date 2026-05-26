@@ -1,0 +1,1382 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>🌿 花草养护记录</title>
+<script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.7/dist/chart.umd.min.js"></script>
+<style>
+:root {
+  --bg: #f5f0eb;
+  --card: #faf8f5;
+  --green: #9db5a8;
+  --green-light: #a8c8b0;
+  --pink: #d4b5b0;
+  --text: #5c4f45;
+  --text-light: #a09386;
+  --border: #e8e0d8;
+  --blue-gray: #a3b5c7;
+  --shadow: 0 2px 12px rgba(92, 79, 69, 0.08);
+  --radius: 16px;
+  --radius-sm: 10px;
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Hiragino Sans GB", "Microsoft YaHei", sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.app {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0 16px 32px;
+}
+
+/* Header */
+.header {
+  text-align: center;
+  padding: 28px 0 16px;
+}
+.header h1 {
+  font-size: 24px;
+  font-weight: 700;
+  color: var(--text);
+  letter-spacing: 1px;
+}
+.header .subtitle {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+
+/* Tab Navigation */
+.tabs {
+  display: flex;
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 4px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow);
+}
+.tab-btn {
+  flex: 1;
+  padding: 10px 4px;
+  border: none;
+  background: transparent;
+  border-radius: 12px;
+  font-size: 14px;
+  color: var(--text-light);
+  cursor: pointer;
+  transition: all 0.3s ease;
+  font-weight: 500;
+}
+.tab-btn.active {
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 2px 8px rgba(157, 181, 168, 0.4);
+}
+.tab-btn:hover:not(.active) {
+  color: var(--text);
+}
+
+/* Tab Panels */
+.tab-panel {
+  display: none;
+}
+.tab-panel.active {
+  display: block;
+  animation: fadeIn 0.35s ease;
+}
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+/* Section Title */
+.section-title {
+  font-size: 15px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 12px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+/* Plant Cards Grid */
+.plant-grid {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+  margin-bottom: 16px;
+}
+.plant-card {
+  background: var(--card);
+  border: 2px solid transparent;
+  border-radius: var(--radius-sm);
+  padding: 12px 6px;
+  text-align: center;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow);
+  user-select: none;
+}
+.plant-card:hover {
+  transform: translateY(-2px);
+  box-shadow: 0 4px 16px rgba(92, 79, 69, 0.12);
+}
+.plant-card.selected {
+  border-color: var(--green);
+  background: #f0f6f2;
+  transform: scale(1.03);
+}
+.plant-history-btn {
+  position: absolute;
+  top: 4px;
+  right: 4px;
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.8);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 12px;
+  color: var(--text-light);
+  cursor: pointer;
+  border: 1px solid var(--border);
+  transition: all 0.2s ease;
+  z-index: 10;
+}
+.plant-history-btn:hover {
+  background: var(--blue-gray);
+  color: #fff;
+  border-color: var(--blue-gray);
+}
+.plant-icon {
+  width: 52px;
+  height: 52px;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #e8f0e8, #dce8dc);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28px;
+  margin: 0 auto 6px;
+  transition: transform 0.2s ease;
+}
+.plant-card.selected .plant-icon {
+  transform: scale(1.1);
+  background: linear-gradient(135deg, #d0e4d4, #c5dcc5);
+}
+.plant-name {
+  font-size: 12px;
+  color: var(--text);
+  font-weight: 500;
+}
+
+/* Water Button */
+.water-section {
+  margin-bottom: 16px;
+}
+.water-btn {
+  width: 100%;
+  padding: 14px;
+  border: none;
+  border-radius: var(--radius);
+  font-size: 18px;
+  font-weight: 600;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  background: var(--green);
+  color: #fff;
+  box-shadow: 0 4px 14px rgba(157, 181, 168, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+.water-btn:hover:not(:disabled) {
+  transform: translateY(-1px);
+  box-shadow: 0 6px 20px rgba(157, 181, 168, 0.45);
+}
+.water-btn:active:not(:disabled) {
+  transform: scale(0.98);
+}
+.water-btn:disabled {
+  background: #d5cfc8;
+  color: #b0a89f;
+  cursor: not-allowed;
+  box-shadow: none;
+}
+.water-btn .ripple {
+  position: absolute;
+  border-radius: 50%;
+  background: rgba(255,255,255,0.4);
+  transform: scale(0);
+  animation: ripple 0.6s ease-out;
+  pointer-events: none;
+}
+@keyframes ripple {
+  to { transform: scale(4); opacity: 0; }
+}
+
+/* Water Drop Animation */
+.water-drops {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  z-index: 9999;
+}
+.drop {
+  position: absolute;
+  font-size: 24px;
+  animation: dropFall 1.2s ease-in forwards;
+  opacity: 0;
+}
+@keyframes dropFall {
+  0% { opacity: 1; transform: translateY(-40px) scale(1); }
+  20% { opacity: 1; }
+  100% { opacity: 0; transform: translateY(100vh) scale(0.3); }
+}
+
+/* Success Toast */
+.toast {
+  position: fixed;
+  top: 24px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--green-light);
+  color: #fff;
+  padding: 10px 24px;
+  border-radius: 24px;
+  font-size: 14px;
+  font-weight: 600;
+  z-index: 10000;
+  animation: toastIn 0.4s ease, toastOut 0.4s ease 1.8s forwards;
+  box-shadow: 0 4px 16px rgba(168, 200, 176, 0.4);
+}
+@keyframes toastIn {
+  from { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+  to { opacity: 1; transform: translateX(-50%) translateY(0); }
+}
+@keyframes toastOut {
+  from { opacity: 1; }
+  to { opacity: 0; transform: translateX(-50%) translateY(-12px); }
+}
+
+/* Input Area */
+.input-area {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 14px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.note-input {
+  width: 100%;
+  border: 1.5px solid var(--border);
+  border-radius: var(--radius-sm);
+  padding: 10px 12px;
+  font-size: 14px;
+  color: var(--text);
+  background: #fff;
+  resize: none;
+  font-family: inherit;
+  transition: border-color 0.2s ease;
+  outline: none;
+}
+.note-input:focus {
+  border-color: var(--green);
+}
+.note-input::placeholder {
+  color: #c5bfb8;
+}
+
+.photo-upload {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-top: 10px;
+}
+.upload-btn {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 16px;
+  border: 1.5px dashed var(--border);
+  border-radius: var(--radius-sm);
+  background: #fff;
+  color: var(--text-light);
+  font-size: 13px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+.upload-btn:hover {
+  border-color: var(--green);
+  color: var(--green);
+}
+.photo-preview {
+  width: 60px;
+  height: 60px;
+  border-radius: var(--radius-sm);
+  object-fit: cover;
+  border: 2px solid var(--border);
+}
+.photo-remove {
+  font-size: 20px;
+  color: var(--pink);
+  cursor: pointer;
+  padding: 4px;
+  border: none;
+  background: none;
+  transition: transform 0.2s ease;
+}
+.photo-remove:hover {
+  transform: scale(1.2);
+}
+#photoInput {
+  display: none;
+}
+
+/* Records List */
+.records-list {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+.record-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 12px 14px;
+  box-shadow: var(--shadow);
+  transition: transform 0.2s ease;
+}
+.record-card:hover {
+  transform: translateY(-1px);
+}
+.record-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.record-plant {
+  font-weight: 600;
+  font-size: 14px;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.record-time {
+  font-size: 12px;
+  color: var(--text-light);
+}
+.record-note {
+  font-size: 13px;
+  color: var(--text-light);
+  margin-top: 4px;
+}
+.record-photo {
+  width: 80px;
+  height: 80px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-top: 8px;
+  border: 2px solid var(--border);
+}
+.record-delete {
+  float: right;
+  background: none;
+  border: none;
+  color: var(--pink);
+  cursor: pointer;
+  font-size: 14px;
+  padding: 2px 6px;
+  border-radius: 4px;
+  transition: background 0.2s ease;
+}
+.record-delete:hover {
+  background: #fdf2f0;
+}
+.empty-state {
+  text-align: center;
+  padding: 40px 20px;
+  color: var(--text-light);
+}
+.empty-state .empty-icon {
+  font-size: 48px;
+  margin-bottom: 12px;
+  opacity: 0.6;
+}
+.empty-state p {
+  font-size: 14px;
+}
+
+/* Calendar */
+.calendar-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 14px;
+}
+.calendar-month {
+  font-size: 17px;
+  font-weight: 600;
+}
+.calendar-nav button {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-radius: 50%;
+  background: var(--card);
+  color: var(--text);
+  font-size: 16px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  box-shadow: var(--shadow);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.calendar-nav button:hover {
+  background: var(--green);
+  color: #fff;
+}
+.calendar-weekdays {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  text-align: center;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 6px;
+  font-weight: 500;
+}
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 4px;
+}
+.calendar-day {
+  aspect-ratio: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border-radius: var(--radius-sm);
+  font-size: 14px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+  position: relative;
+  background: transparent;
+}
+.calendar-day:hover {
+  background: rgba(157, 181, 168, 0.15);
+}
+.calendar-day.other-month {
+  color: #d5cfc8;
+  cursor: default;
+}
+.calendar-day.today {
+  background: rgba(163, 181, 199, 0.2);
+  font-weight: 700;
+  color: #6a7d92;
+}
+.calendar-day.has-record::after {
+  content: "";
+  position: absolute;
+  bottom: 4px;
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--green-light);
+}
+.calendar-day.today.has-record::after {
+  background: var(--green);
+  width: 8px;
+  height: 8px;
+}
+
+/* Drawer */
+.drawer-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0,0,0,0.3);
+  z-index: 1000;
+  animation: fadeIn 0.25s ease;
+}
+.drawer {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  max-height: 70vh;
+  background: var(--card);
+  border-radius: 20px 20px 0 0;
+  z-index: 1001;
+  overflow-y: auto;
+  animation: slideUp 0.3s ease-out;
+  box-shadow: 0 -4px 20px rgba(0,0,0,0.1);
+}
+@keyframes slideUp {
+  from { transform: translateY(100%); }
+  to { transform: translateY(0); }
+}
+.drawer-handle {
+  width: 40px;
+  height: 4px;
+  background: #d5cfc8;
+  border-radius: 2px;
+  margin: 12px auto;
+}
+.drawer-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 0 20px 16px;
+}
+.drawer-title {
+  font-size: 16px;
+  font-weight: 600;
+}
+.drawer-close {
+  width: 32px;
+  height: 32px;
+  border: none;
+  border-radius: 50%;
+  background: #f0ece7;
+  color: var(--text-light);
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: all 0.2s ease;
+}
+.drawer-close:hover {
+  background: var(--pink);
+  color: #fff;
+}
+.drawer-content {
+  padding: 0 20px 24px;
+}
+.drawer-record {
+  background: #fff;
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  margin-bottom: 10px;
+  box-shadow: 0 1px 4px rgba(92,79,69,0.05);
+}
+.drawer-record .dr-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 6px;
+}
+.drawer-record .dr-plant {
+  font-weight: 600;
+  font-size: 14px;
+}
+.drawer-record .dr-time {
+  font-size: 12px;
+  color: var(--text-light);
+}
+.drawer-record .dr-note {
+  font-size: 13px;
+  color: var(--text-light);
+}
+.drawer-record .dr-photo {
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+  object-fit: cover;
+  margin-top: 8px;
+  border: 2px solid var(--border);
+}
+.drawer-empty {
+  text-align: center;
+  padding: 20px;
+  color: var(--text-light);
+  font-size: 14px;
+}
+
+/* Stats */
+.stat-cards {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.stat-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 14px 10px;
+  text-align: center;
+  box-shadow: var(--shadow);
+}
+.stat-value {
+  font-size: 28px;
+  font-weight: 700;
+  color: var(--green);
+}
+.stat-label {
+  font-size: 12px;
+  color: var(--text-light);
+  margin-top: 2px;
+}
+.streak-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin-bottom: 20px;
+}
+.streak-card {
+  background: var(--card);
+  border-radius: var(--radius-sm);
+  padding: 14px;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+.streak-value {
+  font-size: 22px;
+  font-weight: 700;
+  color: var(--pink);
+}
+.streak-label {
+  font-size: 12px;
+  color: var(--text-light);
+}
+.chart-container {
+  background: var(--card);
+  border-radius: var(--radius);
+  padding: 16px;
+  margin-bottom: 16px;
+  box-shadow: var(--shadow);
+}
+.chart-title {
+  font-size: 14px;
+  font-weight: 600;
+  margin-bottom: 12px;
+  color: var(--text);
+}
+.chart-wrapper {
+  position: relative;
+  width: 100%;
+}
+.chart-wrapper.trend { height: 200px; }
+.chart-wrapper.rank  { height: 280px; }
+
+/* Footer */
+.footer {
+  text-align: center;
+  padding: 24px 0 8px;
+  font-size: 12px;
+  color: var(--text-light);
+  opacity: 0.7;
+}
+
+/* Scrollbar */
+::-webkit-scrollbar {
+  width: 4px;
+}
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+::-webkit-scrollbar-thumb {
+  background: #d5cfc8;
+  border-radius: 2px;
+}
+
+/* Responsive */
+@media (max-width: 380px) {
+  .plant-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+  .stat-cards {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+</style>
+</head>
+<body>
+
+<div class="app">
+  <header class="header">
+    <h1>🌿 花草养护记录</h1>
+    <p class="subtitle">每天一点关爱，静待花开</p>
+  </header>
+
+  <nav class="tabs">
+    <button class="tab-btn active" data-tab="water">💧 浇水打卡</button>
+    <button class="tab-btn" data-tab="calendar">📅 养护日历</button>
+    <button class="tab-btn" data-tab="stats">📊 数据统计</button>
+  </nav>
+
+  <!-- Tab 1: 浇水打卡 -->
+  <section class="tab-panel active" id="panel-water">
+    <div class="section-title">🌱 选择一盆植物</div>
+    <div class="plant-grid" id="plantGrid"></div>
+
+    <div class="water-section">
+      <button class="water-btn" id="waterBtn" disabled>
+        💧 浇过水了！
+      </button>
+    </div>
+
+    <div class="input-area">
+      <textarea class="note-input" id="noteInput" rows="2" placeholder="记录一下这次浇水的心情吧...（可选）"></textarea>
+      <div class="photo-upload">
+        <label class="upload-btn" for="photoInput">
+          📷 拍照/选照片
+        </label>
+        <input type="file" id="photoInput" accept="image/*">
+        <img class="photo-preview" id="photoPreview" style="display:none" alt="预览">
+        <button class="photo-remove" id="photoRemove" style="display:none">✕</button>
+      </div>
+    </div>
+
+    <div class="section-title">📝 最近浇水记录</div>
+    <div class="records-list" id="recordsList"></div>
+  </section>
+
+  <!-- Tab 2: 养护日历 -->
+  <section class="tab-panel" id="panel-calendar">
+    <div class="calendar-nav">
+      <button id="calPrev">◀</button>
+      <span class="calendar-month" id="calMonth">2026年5月</span>
+      <button id="calNext">▶</button>
+    </div>
+    <div class="calendar-weekdays">
+      <span>日</span><span>一</span><span>二</span><span>三</span><span>四</span><span>五</span><span>六</span>
+    </div>
+    <div class="calendar-grid" id="calendarGrid"></div>
+  </section>
+
+  <!-- Tab 3: 数据统计 -->
+  <section class="tab-panel" id="panel-stats">
+    <div class="stat-cards" id="statCards"></div>
+    <div class="streak-cards" id="streakCards"></div>
+    <div class="chart-container">
+      <div class="chart-title">📈 本月浇水趋势</div>
+      <div class="chart-wrapper trend"><canvas id="trendChart"></canvas></div>
+    </div>
+    <div class="chart-container">
+      <div class="chart-title">🏆 植物浇水排行</div>
+      <div class="chart-wrapper rank"><canvas id="rankChart"></canvas></div>
+    </div>
+  </section>
+
+  <footer class="footer">
+    ♥ 用心养护每一天
+  </footer>
+</div>
+
+<!-- Drawer Overlay -->
+<div class="drawer-overlay" id="drawerOverlay" style="display:none"></div>
+<div class="drawer" id="drawer" style="display:none">
+  <div class="drawer-handle"></div>
+  <div class="drawer-header">
+    <span class="drawer-title" id="drawerTitle"></span>
+    <button class="drawer-close" id="drawerClose">✕</button>
+  </div>
+  <div class="drawer-content" id="drawerContent"></div>
+</div>
+
+<!-- Water Drops Container -->
+<div class="water-drops" id="waterDrops"></div>
+
+<script>
+(function() {
+  var STORAGE_KEY = 'plantCareData';
+
+  // ==================== 预设植物 ====================
+  var PRESET_PLANTS = [
+    { id: 'rose', name: '月季', icon: '🌹' },
+    { id: 'succulent', name: '多肉', icon: '🪴' },
+    { id: 'pothos', name: '绿萝', icon: '🌿' },
+    { id: 'monstera', name: '龟背竹', icon: '🍃' },
+    { id: 'cactus', name: '仙人掌', icon: '🌵' },
+    { id: 'spider', name: '吊兰', icon: '🎋' },
+    { id: 'snake', name: '虎皮兰', icon: '🎍' },
+    { id: 'jasmine', name: '茉莉花', icon: '🌼' }
+  ];
+
+  // ==================== 数据管理 ====================
+  function loadData() {
+    var raw = localStorage.getItem(STORAGE_KEY);
+    if (raw) {
+      try { return JSON.parse(raw); } catch(e) {}
+    }
+    return null;
+  }
+
+  function saveData(data) {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(data));
+  }
+
+  function genId() {
+    return Date.now().toString(36) + Math.random().toString(36).substr(2, 6);
+  }
+
+  function initDemoData() {
+    var now = new Date();
+    var d1 = new Date(now.getFullYear(), now.getMonth(), 23, 8, 30);
+    if (d1 > now) { d1.setMonth(d1.getMonth() - 1); }
+    var d2 = new Date(now.getFullYear(), now.getMonth(), 25, 18, 15);
+    if (d2 > now) { d2.setMonth(d2.getMonth() - 1); }
+
+    var data = {
+      plants: PRESET_PLANTS,
+      records: [
+        {
+          id: 'demo1',
+          plantId: 'rose',
+          date: d1.toISOString(),
+          note: '花开得很好，浇透一次',
+          photo: ''
+        },
+        {
+          id: 'demo2',
+          plantId: 'succulent',
+          date: d2.toISOString(),
+          note: '土壤干了，少量浇水',
+          photo: ''
+        }
+      ]
+    };
+    saveData(data);
+    return data;
+  }
+
+  function getData() {
+    var data = loadData();
+    if (!data) {
+      data = initDemoData();
+    }
+    if (!data.plants || data.plants.length === 0) {
+      data.plants = PRESET_PLANTS;
+    }
+    return data;
+  }
+
+  function addRecord(plantId, note, photo) {
+    var data = getData();
+    data.records.push({
+      id: genId(),
+      plantId: plantId,
+      date: new Date().toISOString(),
+      note: note || '',
+      photo: photo || ''
+    });
+    data.records.sort(function(a, b) { return new Date(b.date) - new Date(a.date); });
+    saveData(data);
+    return data;
+  }
+
+  function deleteRecord(recordId) {
+    var data = getData();
+    data.records = data.records.filter(function(r) { return r.id !== recordId; });
+    saveData(data);
+    return data;
+  }
+
+  function getPlantById(plantId) {
+    var data = getData();
+    for (var i = 0; i < data.plants.length; i++) {
+      if (data.plants[i].id === plantId) return data.plants[i];
+    }
+    return { id: plantId, name: plantId, icon: '🌱' };
+  }
+
+  // ==================== DOM 引用 ====================
+  var $ = function(id) { return document.getElementById(id); };
+  var tabBtns = document.querySelectorAll('.tab-btn');
+  var tabPanels = document.querySelectorAll('.tab-panel');
+  var plantGrid = $('plantGrid');
+  var waterBtn = $('waterBtn');
+  var noteInput = $('noteInput');
+  var photoInput = $('photoInput');
+  var photoPreview = $('photoPreview');
+  var photoRemove = $('photoRemove');
+  var recordsList = $('recordsList');
+  var calMonth = $('calMonth');
+  var calendarGrid = $('calendarGrid');
+  var drawerOverlay = $('drawerOverlay');
+  var drawer = $('drawer');
+  var drawerTitle = $('drawerTitle');
+  var drawerContent = $('drawerContent');
+  var drawerClose = $('drawerClose');
+  var waterDrops = $('waterDrops');
+  var selectedPlantId = null;
+  var currentPhoto = null;
+  var calYear, calMonthIdx;
+
+  // ==================== Tab 切换 ====================
+  function switchTab(tabName) {
+    tabBtns.forEach(function(btn) {
+      btn.classList.toggle('active', btn.dataset.tab === tabName);
+    });
+    tabPanels.forEach(function(panel) {
+      panel.classList.toggle('active', panel.id === 'panel-' + tabName);
+    });
+    if (tabName === 'calendar') renderCalendar();
+    if (tabName === 'stats') renderStats();
+  }
+
+  tabBtns.forEach(function(btn) {
+    btn.addEventListener('click', function() {
+      switchTab(btn.dataset.tab);
+    });
+  });
+
+  // ==================== Tab 1: 浇水打卡 ====================
+  function renderPlantGrid() {
+    var data = getData();
+    plantGrid.innerHTML = '';
+    data.plants.forEach(function(plant) {
+      var card = document.createElement('div');
+      card.className = 'plant-card';
+      card.style.position = 'relative'; // 确保历史按钮定位正确
+      if (selectedPlantId === plant.id) card.classList.add('selected');
+      
+      card.innerHTML = 
+        '<div class="plant-history-btn" title="查看养护历史">📋</div>' +
+        '<div class="plant-icon">' + plant.icon + '</div>' +
+        '<div class="plant-name">' + plant.name + '</div>';
+
+      // 整个卡片点击：选中用于浇水
+      card.addEventListener('click', function() {
+        selectedPlantId = plant.id;
+        renderPlantGrid();
+        waterBtn.disabled = false;
+      });
+
+      // 历史按钮点击：打开详情抽屉
+      card.querySelector('.plant-history-btn').addEventListener('click', function(e) {
+        e.stopPropagation(); // 防止触发选中逻辑
+        showPlantHistory(plant.id);
+      });
+
+      plantGrid.appendChild(card);
+    });
+    waterBtn.disabled = !selectedPlantId;
+  }
+
+  function renderRecords() {
+    var data = getData();
+    if (data.records.length === 0) {
+      recordsList.innerHTML = '<div class="empty-state"><div class="empty-icon">🪴</div><p>还没有浇水记录<br>选一盆植物，开始养护吧！</p></div>';
+      return;
+    }
+    var displayed = data.records.slice(0, 10);
+    recordsList.innerHTML = '';
+    displayed.forEach(function(record) {
+      var plant = getPlantById(record.plantId);
+      var d = new Date(record.date);
+      var timeStr = d.getFullYear() + '-' +
+        pad(d.getMonth() + 1) + '-' +
+        pad(d.getDate()) + ' ' +
+        pad(d.getHours()) + ':' +
+        pad(d.getMinutes());
+      var card = document.createElement('div');
+      card.className = 'record-card';
+      card.innerHTML =
+        '<div class="record-header">' +
+          '<span class="record-plant">' + plant.icon + ' ' + plant.name + '</span>' +
+          '<span class="record-time">' + timeStr + '</span>' +
+        '</div>' +
+        (record.note ? '<div class="record-note">' + escapeHtml(record.note) + '</div>' : '') +
+        (record.photo ? '<img class="record-photo" src="' + record.photo + '" alt="照片" loading="lazy">' : '') +
+        '<button class="record-delete" data-id="' + record.id + '">删除</button>';
+      recordsList.appendChild(card);
+    });
+    recordsList.querySelectorAll('.record-delete').forEach(function(btn) {
+      btn.addEventListener('click', function(e) {
+        e.stopPropagation();
+        if (confirm('确定删除这条浇水记录吗？')) {
+          deleteRecord(btn.dataset.id);
+          refreshAll();
+        }
+      });
+    });
+  }
+
+  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function escapeHtml(str) {
+    var div = document.createElement('div');
+    div.textContent = str;
+    return div.innerHTML;
+  }
+
+  // ==================== 浇水动作 ====================
+  waterBtn.addEventListener('click', function() {
+    if (!selectedPlantId) return;
+    var plant = getPlantById(selectedPlantId);
+    var note = noteInput.value.trim();
+    addRecord(selectedPlantId, note, currentPhoto);
+    spawnDrops();
+    showToast('✅ ' + plant.name + ' 浇水记录成功！');
+    noteInput.value = '';
+    clearPhoto();
+    selectedPlantId = null;
+    refreshAll();
+  });
+
+  function spawnDrops() {
+    var btnRect = waterBtn.getBoundingClientRect();
+    var cx = btnRect.left + btnRect.width / 2;
+    var cy = btnRect.top + btnRect.height / 2;
+    for (var i = 0; i < 8; i++) {
+      var drop = document.createElement('span');
+      drop.className = 'drop';
+      drop.textContent = '💧';
+      drop.style.left = (cx + (Math.random() - 0.5) * 120) + 'px';
+      drop.style.top = cy + 'px';
+      drop.style.animationDelay = (i * 0.06) + 's';
+      drop.style.fontSize = (18 + Math.random() * 14) + 'px';
+      waterDrops.appendChild(drop);
+      setTimeout(function(d) { if (d.parentNode) d.parentNode.removeChild(d); }, 1500, drop);
+    }
+  }
+
+  function showToast(msg) {
+    var toast = document.createElement('div');
+    toast.className = 'toast';
+    toast.textContent = msg;
+    document.body.appendChild(toast);
+    setTimeout(function() { if (toast.parentNode) toast.parentNode.removeChild(toast); }, 2400);
+  }
+
+  // ==================== 照片上传 ====================
+  photoInput.addEventListener('change', function() {
+    var file = photoInput.files[0];
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function(e) {
+      currentPhoto = e.target.result;
+      photoPreview.src = currentPhoto;
+      photoPreview.style.display = 'block';
+      photoRemove.style.display = 'inline';
+    };
+    reader.readAsDataURL(file);
+  });
+
+  photoRemove.addEventListener('click', function() {
+    clearPhoto();
+  });
+
+  function clearPhoto() {
+    currentPhoto = null;
+    photoPreview.src = '';
+    photoPreview.style.display = 'none';
+    photoRemove.style.display = 'none';
+    photoInput.value = '';
+  }
+
+  // ==================== Tab 2: 养护日历 ====================
+  function renderCalendar() {
+    var now = new Date();
+    if (calYear === undefined) {
+      calYear = now.getFullYear();
+      calMonthIdx = now.getMonth();
+    }
+    calMonth.textContent = calYear + '年' + (calMonthIdx + 1) + '月';
+
+    var firstDay = new Date(calYear, calMonthIdx, 1).getDay();
+    var daysInMonth = new Date(calYear, calMonthIdx + 1, 0).getDate();
+    var daysInPrevMonth = new Date(calYear, calMonthIdx, 0).getDate();
+    var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+    var data = getData();
+    var recordDates = {};
+    data.records.forEach(function(r) {
+      var d = new Date(r.date);
+      var key = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      if (!recordDates[key]) recordDates[key] = [];
+      recordDates[key].push(r);
+    });
+
+    calendarGrid.innerHTML = '';
+    // 上月填充
+    for (var i = firstDay - 1; i >= 0; i--) {
+      var day = daysInPrevMonth - i;
+      var cell = document.createElement('div');
+      cell.className = 'calendar-day other-month';
+      cell.textContent = day;
+      calendarGrid.appendChild(cell);
+    }
+    // 本月
+    for (var d = 1; d <= daysInMonth; d++) {
+      var dateKey = calYear + '-' + pad(calMonthIdx + 1) + '-' + pad(d);
+      var cell = document.createElement('div');
+      cell.className = 'calendar-day';
+      if (dateKey === todayStr) cell.classList.add('today');
+      if (recordDates[dateKey]) cell.classList.add('has-record');
+
+      cell.textContent = d;
+      if (recordDates[dateKey]) {
+        cell.addEventListener('click', (function(key) {
+          return function() { openDrawer(key, recordDates[key]); };
+        })(dateKey));
+      }
+      calendarGrid.appendChild(cell);
+    }
+    // 下月填充
+    var remaining = 7 - (calendarGrid.children.length % 7);
+    if (remaining < 7) {
+      for (var nd = 1; nd <= remaining; nd++) {
+        var cell2 = document.createElement('div');
+        cell2.className = 'calendar-day other-month';
+        cell2.textContent = nd;
+        calendarGrid.appendChild(cell2);
+      }
+    }
+  }
+
+  $('calPrev').addEventListener('click', function() {
+    calMonthIdx--;
+    if (calMonthIdx < 0) { calMonthIdx = 11; calYear--; }
+    renderCalendar();
+  });
+
+  $('calNext').addEventListener('click', function() {
+    calMonthIdx++;
+    if (calMonthIdx > 11) { calMonthIdx = 0; calYear++; }
+    renderCalendar();
+  });
+
+  // ==================== 抽屉 ====================
+  function showPlantHistory(plantId) {
+    var data = getData();
+    var plant = getPlantById(plantId);
+    var records = data.records.filter(function(r) { return r.plantId === plantId; });
+    
+    drawerTitle.textContent = plant.icon + ' ' + plant.name + ' 的养护历史';
+    drawerContent.innerHTML = '';
+    
+    if (records.length === 0) {
+      drawerContent.innerHTML = '<div class="drawer-empty">暂无养护记录</div>';
+    } else {
+      records.forEach(function(record) {
+        var d = new Date(record.date);
+        var dateStr = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+        var timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes());
+        
+        var div = document.createElement('div');
+        div.className = 'drawer-record';
+        div.innerHTML =
+          '<div class="dr-header">' +
+            '<span class="dr-plant">' + dateStr + '</span>' +
+            '<span class="dr-time">' + timeStr + '</span>' +
+          '</div>' +
+          (record.note ? '<div class="dr-note">' + escapeHtml(record.note) + '</div>' : '') +
+          (record.photo ? '<img class="dr-photo" src="' + record.photo + '" alt="照片" loading="lazy">' : '');
+        drawerContent.appendChild(div);
+      });
+    }
+    
+    drawerOverlay.style.display = 'block';
+    drawer.style.display = 'block';
+  }
+
+  function openDrawer(dateKey, records) {
+    drawerTitle.textContent = '📅 ' + dateKey;
+    drawerContent.innerHTML = '';
+    records.forEach(function(record) {
+      var plant = getPlantById(record.plantId);
+      var d = new Date(record.date);
+      var timeStr = pad(d.getHours()) + ':' + pad(d.getMinutes());
+      var div = document.createElement('div');
+      div.className = 'drawer-record';
+      div.innerHTML =
+        '<div class="dr-header">' +
+          '<span class="dr-plant">' + plant.icon + ' ' + plant.name + '</span>' +
+          '<span class="dr-time">' + timeStr + '</span>' +
+        '</div>' +
+        (record.note ? '<div class="dr-note">' + escapeHtml(record.note) + '</div>' : '') +
+        (record.photo ? '<img class="dr-photo" src="' + record.photo + '" alt="照片" loading="lazy">' : '');
+      drawerContent.appendChild(div);
+    });
+    drawerOverlay.style.display = 'block';
+    drawer.style.display = 'block';
+  }
+
+  function closeDrawer() {
+    drawerOverlay.style.display = 'none';
+    drawer.style.display = 'none';
+  }
+
+  drawerClose.addEventListener('click', closeDrawer);
+  drawerOverlay.addEventListener('click', closeDrawer);
+
+  // ==================== Tab 3: 数据统计 ====================
+  var trendChartInstance = null;
+  var rankChartInstance = null;
+
+  function renderStats() {
+    var data = getData();
+    var now = new Date();
+    var todayStr = now.getFullYear() + '-' + pad(now.getMonth() + 1) + '-' + pad(now.getDate());
+
+    // 本周
+    var weekStart = new Date(now);
+    weekStart.setDate(now.getDate() - now.getDay());
+    weekStart.setHours(0,0,0,0);
+    var weekRecords = data.records.filter(function(r) { return new Date(r.date) >= weekStart; });
+    var weekPlants = {};
+    weekRecords.forEach(function(r) { weekPlants[r.plantId] = true; });
+
+    // 本月
+    var monthRecords = data.records.filter(function(r) {
+      var rd = new Date(r.date);
+      return rd.getFullYear() === now.getFullYear() && rd.getMonth() === now.getMonth();
+    });
+    var monthDays = {};
+    monthRecords.forEach(function(r) {
+      var d = new Date(r.date);
+      var key = pad(d.getDate());
+      monthDays[key] = (monthDays[key] || 0) + 1;
+    });
+    var monthUniqueDays = Object.keys(monthDays).length;
+
+    // 所有植物排行
+    var plantCount = {};
+    data.records.forEach(function(r) {
+      plantCount[r.plantId] = (plantCount[r.plantId] || 0) + 1;
+    });
+
+    // 连续天数
+    var allDates = {};
+    data.records.forEach(function(r) {
+      var d = new Date(r.date);
+      var key = d.getFullYear() + '-' + pad(d.getMonth() + 1) + '-' + pad(d.getDate());
+      allDates[key] = true;
+    });
+    var streak = 0;
+    var check = new Date(now);
+    while (true) {
+      var ck = check.getFullYear() + '-' + pad(check.getMonth() + 1) + '-' + pad(check.getDate());
+      if (allDates[ck]) { streak++; check.setDate(check.getDate() - 1); }
+      else break;
+    }
+
+    // 渲染统计卡片
+    var statCardsEl = $('statCards');
+    statCardsEl.innerHTML =
+      '<div class="stat-card"><div class="stat-value">' + weekRecords.length + '</div><div class="stat-label">本周浇水</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + Object.keys(weekPlants).length + '</div><div class="stat-label">本周品种</div></div>' +
+      '<div class="stat-card"><div class="stat-value">' + monthUniqueDays + '</div><div class="stat-label">本月养护天数</div></div>';
+
+    var streakCardsEl = $('streakCards');
+    streakCardsEl.innerHTML =
+      '<div class="streak-card"><div class="streak-value">' + streak + ' 天</div><div class="streak-label">🔥 连续养护</div></div>' +
+      '<div class="streak-card"><div class="streak-value">' + data.records.length + ' 次</div><div class="streak-label">📋 累计浇水</div></div>';
+
+    // 趋势图
+    renderTrendChart(now, monthDays);
+    // 排行图
+    renderRankChart(plantCount);
+  }
+
+  function renderTrendChart(now, monthDays) {
+    if (trendChartInstance) trendChartInstance.destroy();
+    var ctx = $('trendChart').getContext('2d');
+    var daysInMonth = new Date(now.getFullYear(), now.getMonth() + 1, 0).getDate();
+    var labels = [];
+    var values = [];
+    for (var d = 1; d <= daysInMonth; d++) {
+      labels.push(d + '日');
+      values.push(monthDays[pad(d)] || 0);
+    }
+    trendChartInstance = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: labels,
+        datasets: [{
+          label: '浇水次数',
+          data: values,
+          borderColor: '#9db5a8',
+          backgroundColor: 'rgba(157,181,168,0.15)',
+          fill: true,
+          tension: 0.4,
+          pointRadius: 3,
+          pointBackgroundColor: '#9db5a8',
+          borderWidth: 2
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { grid: { display: false }, ticks: { color: '#a09386', font: { size: 10 }, maxTicksLimit: 15 } },
+          y: { beginAtZero: true, ticks: { stepSize: 1, color: '#a09386', font: { size: 10 } }, grid: { color: '#e8e0d8' } }
+        }
+      }
+    });
+  }
+
+  function renderRankChart(plantCount) {
+    if (rankChartInstance) rankChartInstance.destroy();
+    var ctx = $('rankChart').getContext('2d');
+    var entries = [];
+    for (var id in plantCount) {
+      entries.push({ plant: getPlantById(id), count: plantCount[id] });
+    }
+    entries.sort(function(a, b) { return b.count - a.count; });
+    var colors = ['#9db5a8','#a3b5c7','#d4b5b0','#a8c8b0','#b8a9c9','#c9b8a3','#a8b8c0','#c0b0a8'];
+    rankChartInstance = new Chart(ctx, {
+      type: 'bar',
+      data: {
+        labels: entries.map(function(e) { return e.plant.icon + ' ' + e.plant.name; }),
+        datasets: [{
+          data: entries.map(function(e) { return e.count; }),
+          backgroundColor: entries.map(function(_, i) { return colors[i % colors.length]; }),
+          borderRadius: 6,
+          borderSkipped: false
+        }]
+      },
+      options: {
+        responsive: true,
+        maintainAspectRatio: false,
+        indexAxis: 'y',
+        plugins: { legend: { display: false } },
+        scales: {
+          x: { beginAtZero: true, ticks: { stepSize: 1, color: '#a09386', font: { size: 10 } }, grid: { color: '#e8e0d8' } },
+          y: { ticks: { color: '#5c4f45', font: { size: 12 } }, grid: { display: false } }
+        }
+      }
+    });
+  }
+
+  // ==================== 全局刷新 ====================
+  function refreshAll() {
+    renderPlantGrid();
+    renderRecords();
+    var activePanel = document.querySelector('.tab-panel.active');
+    if (activePanel && activePanel.id === 'panel-calendar') renderCalendar();
+    if (activePanel && activePanel.id === 'panel-stats') renderStats();
+  }
+
+  // ==================== 初始化 ====================
+  function init() {
+    renderPlantGrid();
+    renderRecords();
+  }
+
+  init();
+})();
+</script>
+</body>
+</html>
